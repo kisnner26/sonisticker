@@ -129,6 +129,8 @@
     let res;
     try { res = await upload(params(0)); } catch (e) { await sleep(800); res = await upload(params(1)); }
     const bytes = new Uint8Array(await blob.arrayBuffer());
+    // El protobuf de WhatsApp exige segundos enteros (uint32): con decimales rechaza el mensaje al cifrar.
+    const secs = Math.max(1, Math.round(Number(seconds) || 1));
     const sa = {
       deprecatedMms3Url: res.url || undefined,
       directPath: res.directPath,
@@ -138,7 +140,7 @@
       encFilehash: toB64(res.encFilehash),
       size: bytes.length,
       mimetype: 'audio/ogg; codecs=opus',
-      duration: seconds,
+      duration: secs,
     };
     let ok = true;
     try { ok = mod('WAWebSoundStickerUtils').isCompleteStickerAudio(sa); } catch (e) {}
